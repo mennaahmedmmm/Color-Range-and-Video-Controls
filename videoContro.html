@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HTML5 Custom Video Controls</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; padding: 18px; }
+  .player { max-width: 720px; }
+  video { width: 100%; background: #000; }
+  .controls { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; align-items: center; }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn { padding: 4px 8px; }
+  input[type="range"] { width: 180px; }
+  .seek { width: 100%; }
+  .time { font-variant-numeric: tabular-nums; color: #666; white-space: nowrap; }
+  small { color:#666 }
+</style>
+</head>
+<body>
+<div class="player">
+  <video id="vid" preload="metadata">
+    <source src="The Good Doctor - Season 7 Official Trailer.mp4" type="video/mp4">
+    Your browser does not support HTML5 video.
+  </video>
+
+  <!-- Seek row -->
+  <div class="controls">
+    <input id="seek" class="seek" type="range" min="0" max="1000" value="0">
+    <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+  </div>
+
+  <!-- Buttons row -->
+  <div class="row" style="margin-top:4px">
+    <button class="btn" id="play">Play</button>
+    <button class="btn" id="stop">Stop</button>
+    <button class="btn" id="back10">&laquo;&laquo;</button>
+    <button class="btn" id="back5">&lsaquo;</button>
+    <button class="btn" id="fwd5">&rsaquo;</button>
+    <button class="btn" id="fwd10">&raquo;&raquo;</button>
+
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="1" title="Volume">
+    <button class="btn" id="mute">Mute</button>
+  </div>
+
+  <!-- Speed row -->
+  <div class="row">
+    <small>Speed</small>
+    <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
+    <span id="speedVal"><small>1.00×</small></span>
+  </div>
+</div>
+
+<script>
+  const vid    = document.getElementById('vid');
+  const play   = document.getElementById('play');
+  const stop   = document.getElementById('stop');
+  const back10 = document.getElementById('back10');
+  const back5  = document.getElementById('back5');
+  const fwd5   = document.getElementById('fwd5');
+  const fwd10  = document.getElementById('fwd10');
+  const mute   = document.getElementById('mute');
+  const volume = document.getElementById('volume');
+  const speed  = document.getElementById('speed');
+  const speedVal = document.getElementById('speedVal');
+  const seek   = document.getElementById('seek');
+  const curT   = document.getElementById('cur');
+  const durT   = document.getElementById('dur');
+
+  // Helpers
+  const fmt = s => {
+    if (!isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const ss = Math.floor(s % 60).toString().padStart(2, '0');
+    return `${m}:${ss}`;
+  };
+
+  // Update duration when metadata is ready
+  vid.addEventListener('loadedmetadata', () => {
+    durT.textContent = fmt(vid.duration);
+    seek.value = 0;
+  });
+
+  // Play/Pause
+  function togglePlay() {
+    if (vid.paused) {
+      vid.play();
+      play.textContent = 'Pause';
+    } else {
+      vid.pause();
+      play.textContent = 'Play';
+    }
+  }
+  play.addEventListener('click', togglePlay);
+
+  // Stop
+  stop.addEventListener('click', () => {
+    vid.pause();
+    vid.currentTime = 0;
+    play.textContent = 'Play';
+  });
+
+  // Skips
+  back10.addEventListener('click', () => vid.currentTime -= 10);
+  back5 .addEventListener('click', () => vid.currentTime -= 5);
+  fwd5  .addEventListener('click', () => vid.currentTime += 5);
+  fwd10 .addEventListener('click', () => vid.currentTime += 10);
+
+  // Volume & mute
+  volume.addEventListener('input', () => {
+    vid.volume = Number(volume.value);
+    if (vid.volume > 0) vid.muted = false;
+    updateMuteButton();
+  });
+  mute.addEventListener('click', () => {
+    vid.muted = !vid.muted;
+    updateMuteButton();
+  });
+  function updateMuteButton() {
+    mute.textContent = vid.muted || vid.volume === 0 ? 'Unmute' : 'Mute';
+  }
+
+  // Speed
+  speed.addEventListener('input', () => {
+    vid.playbackRate = Number(speed.value);
+    speedVal.textContent = `${Number(speed.value).toFixed(2)}×`;
+  });
+
+  // Seek bar 
+  seek.addEventListener('input', () => {
+    if (!isFinite(vid.duration)) return;
+    vid.currentTime = (seek.value / 1000) * vid.duration;
+  });
+
+  // Keep UI in sync while playing
+  function tick() {
+    curT.textContent = fmt(vid.currentTime);
+    if (isFinite(vid.duration) && vid.duration > 0) {
+      seek.value = Math.floor((vid.currentTime / vid.duration) * 1000);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Space-bar play/pause
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  });
+</script>
+</body>
+</html>

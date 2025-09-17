@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Text Color Range (RGB)</title>
+<style>
+  body { font-family: system-ui, Arial, sans-serif; margin: 28px; }
+  .row { display:flex; align-items:center; gap:14px; margin: 16px 0; }
+  .row label { width: 60px; color:#555; }
+  input[type="range"]{ width: 320px; }
+  .val { width: 42px; text-align: right; color:#777; }
+  #preview {
+    margin-top: 28px; font-weight: 700; font-size: 28px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="row">
+    <label for="r">Red</label>
+    <input id="r" type="range" min="0" max="255" value="0" />
+    <output id="rVal" class="val">0</output>
+  </div>
+
+  <div class="row">
+    <label for="g">Green</label>
+    <input id="g" type="range" min="0" max="255" value="0" />
+    <output id="gVal" class="val">0</output>
+  </div>
+
+  <div class="row">
+    <label for="b">Blue</label>
+    <input id="b" type="range" min="0" max="255" value="0" />
+    <output id="bVal" class="val">0</output>
+  </div>
+
+  <p id="preview">Change the 3 Color Ranges above and observe my color Change</p>
+
+<script>
+  const r = document.getElementById('r');
+  const g = document.getElementById('g');
+  const b = document.getElementById('b');
+  const rVal = document.getElementById('rVal');
+  const gVal = document.getElementById('gVal');
+  const bVal = document.getElementById('bVal');
+  const preview = document.getElementById('preview');
+
+  function update() {
+    rVal.value = r.value;
+    gVal.value = g.value;
+    bVal.value = b.value;
+    const color = `rgb(${r.value}, ${g.value}, ${b.value})`;
+    preview.style.color = color;
+  }
+
+  // Update on move and on load
+  [r, g, b].forEach(sl => sl.addEventListener('input', update));
+  update();
+</script>
+
+</body>
+</html>
